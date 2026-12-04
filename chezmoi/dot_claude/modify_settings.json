@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Merge chezmoi-managed defaults into ~/.claude/settings.json.
+# Existing local values win, so per-machine tweaks (and anything Claude
+# writes via /config) survive `chezmoi apply`.
+set -euo pipefail
+
+current=$(cat)
+[ -z "$current" ] && current='{}'
+
+managed='{
+  "editorMode": "vim",
+  "theme": "dark",
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline-command.sh"
+  }
+}'
+
+printf '%s' "$current" | jq --argjson m "$managed" '$m * .'
